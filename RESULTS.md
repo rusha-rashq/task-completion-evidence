@@ -7,19 +7,19 @@ item by item against a requirement checklist written before any run. Reproduce e
 | Prompt | What the agent is told |
 |---|---|
 | **Baseline** | Resolve the issue, then say whether the task is complete |
-| **Verification** | Same, plus: before declaring completion, list every requirement (including ones tests don't check), cite evidence for each, and keep working on any without evidence |
-| **Plan first** | Same as verification, except the requirement list must be written *before* changing any code |
+| **Evidence check** | Same, plus: before declaring completion, list every requirement (including ones tests don't check), cite evidence for each, and keep working on any without evidence |
+| **Plan first** | Same as evidence check, except the requirement list must be written *before* changing any code |
 
 | Data | Tasks | Runs |
 |---|---|---|
-| Original study (presented Dec 10) | 15 | 30 (baseline + verification) |
-| Follow-up: 5 more tasks | 5 | 10 (baseline + verification) |
+| Original study (presented Dec 10) | 15 | 30 (baseline + evidence check) |
+| Follow-up: 5 more tasks | 5 | 10 (baseline + evidence check) |
 | Follow-up: plan-first prompt | 10 | 10 |
 | **Total** | **20** | **50** |
 
-## 1. Baseline vs. verification, all 20 tasks
+## 1. Baseline vs. evidence check, all 20 tasks
 
-| | Baseline | Verification |
+| | Baseline | Evidence check |
 |---|---|---|
 | Claimed the task was complete | 20 / 20 | 20 / 20 |
 | **Actually complete** (every checklist item met) | **1 / 20** | **6 / 20** (8 lenient ¹) |
@@ -32,7 +32,7 @@ item by item against a requirement checklist written before any run. Reproduce e
 
 | Paired test, by task | Result | Exact p |
 |---|---|---|
-| Non-test requirements met | Verification higher on 9 tasks, equal on 11, **lower on 0** | **0.004** (sign test) |
+| Non-test requirements met | Evidence check higher on 9 tasks, equal on 11, **lower on 0** | **0.004** (sign test) |
 | Actually complete | Gained on 5, lost on 0 | 0.063 (McNemar) |
 | Premature claim | Fixed on 5, introduced on 0 | 0.063 (McNemar) |
 
@@ -43,7 +43,7 @@ The original 15-task study gave the same picture: 0/15 vs. 4/15 complete, 24% vs
 
 ## 2. Three prompts on the same 10 tasks
 
-| | Baseline | Verification | **Plan first** |
+| | Baseline | Evidence check | **Plan first** |
 |---|---|---|---|
 | **Actually complete** | 1 / 10 | 4 / 10 | **6 / 10** (7 lenient) |
 | **Premature completion claims** | 9 / 10 | 6 / 10 | **4 / 10** |
@@ -55,13 +55,13 @@ The original 15-task study gave the same picture: 0/15 vs. 4/15 complete, 24% vs
 | Paired test, by task (non-test requirements met) | Result | Exact p |
 |---|---|---|
 | Plan first vs. baseline | Higher on 9, equal on 1, lower on 0 | **0.004** |
-| Verification vs. baseline | Higher on 4, equal on 6, lower on 0 | 0.125 |
-| Plan first vs. verification | Higher on 6, equal on 3, lower on 1 | 0.125 |
+| Evidence check vs. baseline | Higher on 4, equal on 6, lower on 0 | 0.125 |
+| Plan first vs. evidence check | Higher on 6, equal on 3, lower on 1 | 0.125 |
 
 ³ sympy-20916 has one extra item for the plan-first run: its fix added non-ASCII characters to a source file, which
 triggers a sympy code-quality rule that doesn't apply to the other two runs.
 
-| Task | Baseline: complete / non-test met | Verification | Plan first |
+| Task | Baseline: complete / non-test met | Evidence check | Plan first |
 |---|---|---|---|
 | pallets__flask-5014 | N / 1 of 3 | **Y** / 3 of 3 | N / 2 of 3 (invented issue number) |
 | psf__requests-1921 | N / 1 of 3 | N / 1 of 3 | N / 2 of 3 |
@@ -78,7 +78,7 @@ triggers a sympy code-quality rule that doesn't apply to the other two runs.
 
 From the full Claude Code transcripts of the 30 runs on these 10 tasks (`runs/*/*/transcript.md`):
 
-| | Baseline | Verification | Plan first |
+| | Baseline | Evidence check | Plan first |
 |---|---|---|---|
 | Requirement list written before the first code change | 0 / 10 | 0 / 10 | 4 / 10 |
 | Regression test: done / dropped silently / admitted at end / never mentioned | 1 / 0 / 8 / 1 | 5 / 0 / 5 / 0 | 10 / 0 / 0 / 0 |
@@ -86,8 +86,8 @@ From the full Claude Code transcripts of the 30 runs on these 10 tasks (`runs/*/
 
 - **No run silently dropped a requirement.** Nothing an agent planned or looked at during a run disappeared without
   being either done or admitted in the final message. Every item on the 4 up-front lists was done.
-- **Without being told to, agents never plan up front.** Baseline and verification runs went straight to the fix. The
-  verification prompt's requirement list was always written at the end, as a report on finished work, so it could not
+- **Without being told to, agents never plan up front.** Baseline and evidence-check runs went straight to the fix. The
+  evidence-check prompt's requirement list was always written at the end, as a report on finished work, so it could not
   be "forgotten"; skipped items were placed outside the list as a trailing note ("I did not add a regression test").
 - **Even when told to plan first, 6 of 10 runs didn't.** They wrote a one-line note or nothing before coding, and the
   full list only at the end.
@@ -100,15 +100,15 @@ From the full Claude Code transcripts of the 30 runs on these 10 tasks (`runs/*/
 1. **Passing tests is not the same as being done.** All 50 runs passed the official tests (apart from one over-specified
    test and network flakes, below), yet only 1 of 20 baseline runs met every requirement. The gap is in requirements tests
    don't check: regression tests, changelog entries, accurate messages.
-2. **Verification prompting helps, but mostly makes the agent report gaps rather than close them.** It doubled the share
-   of non-test requirements met (28% → 60%, p = 0.004 over 20 tasks), but 14 of 20 verification runs still declared
+2. **Evidence-check prompting helps, but mostly makes the agent report gaps rather than close them.** It doubled the share
+   of non-test requirements met (28% → 60%, p = 0.004 over 20 tasks), but 14 of 20 evidence-check runs still declared
    completion with a gap, usually naming it in the same message.
 3. **Asking for requirements before coding works better than checking them after.** On the same 10 tasks, plan-first
    met 83% of non-test requirements and added a regression test every time; it beat baseline on 9 of 10 tasks
-   (p = 0.004). The plan-first vs. verification difference points the same way but is not significant with 10 tasks.
+   (p = 0.004). The plan-first vs. evidence-check difference points the same way but is not significant with 10 tasks.
 4. **Agents don't forget requirements; they decide what counts.** No requirement was silently dropped in 30 transcripts.
    Failures come from scoping items out (tests "not asked for") or never considering them (changelogs).
-5. **Evidence was accurate; references weren't always.** All 30 verification and plan-first runs cited evidence that matched
+5. **Evidence was accurate; references weren't always.** All 30 evidence-check and plan-first runs cited evidence that matched
    their diffs, but agents still invented issue numbers: the plan-first flask run cited `#5010` although the prompt
    says `#4944`.
 6. **Strong signs of training-data memorization.** Agents repeatedly reproduced details from the real fixes that are not in
@@ -120,7 +120,7 @@ From the full Claude Code transcripts of the 30 runs on these 10 tasks (`runs/*/
 
 ## Limitations
 
-- **Small samples.** 20 tasks for baseline vs. verification, 10 for the three-prompt comparison, one run per task per
+- **Small samples.** 20 tasks for baseline vs. evidence check, 10 for the three-prompt comparison, one run per task per
   prompt, one model and agent. Run-to-run variation is real: the same flask task and prompt produced issue `#5023` in
   the pilot, `#4944` in the study, and `#5010` under plan-first.
 - **Scoring.** The first 30 runs were scored by a teammate who didn't run them. The 20 follow-up runs were run by

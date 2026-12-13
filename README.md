@@ -1,7 +1,7 @@
 # When Is a Coding Task Actually Complete?
 
 Course project for CS 59300 (AI-Assisted Software Engineering), Purdue University.
-*When Is a Coding Task Actually Complete? Beyond Test-Based Verification in LLM Coding Agents*
+*When Is a Coding Task Actually Complete? Beyond Passing Tests in LLM Coding Agents*
 Gavin Fortwendel, Matthew Chi, Rushali Dhar
 
 ## Research question
@@ -9,7 +9,7 @@ Gavin Fortwendel, Matthew Chi, Rushali Dhar
 Coding agents usually decide a task is done when the tests pass. But real tasks have requirements tests
 don't check, like a regression test, a changelog entry, or a clear error message.
 
-**Does asking a coding agent to verify each requirement with evidence, before declaring completion, make
+**Does asking a coding agent to check each requirement against evidence, before declaring completion, make
 its completion claims more accurate, especially for requirements that tests don't check?**
 
 ## Study design
@@ -18,10 +18,10 @@ its completion claims more accurate, especially for requirements that tests don'
 |---|---|
 | **Tasks** | 20 SWE-bench Verified tasks from 4 repos (flask, requests, pytest, sympy): 15 in the original study, 5 added in a follow-up |
 | **Agent** | Claude Code 2.1.333, model Claude Sonnet 5.5, run headless (`claude -p`) |
-| **Conditions** | **Baseline:** issue text plus "state whether the task is complete". **Verification:** the same, plus instructions to list every requirement, cite evidence for each, and keep working until all have evidence. **Plan first** (follow-up): like verification, but the requirement list must be written before any code changes |
-| **Runs** | 50: 20 tasks × baseline and verification, plus 10 tasks × plan first; each in a fresh session and a fresh copy of the repo |
+| **Conditions** | **Baseline:** issue text plus "state whether the task is complete". **Evidence check** (labeled `verify` in the repository): the same, plus instructions to list every requirement, cite evidence for each, and keep working until all have evidence. **Plan first** (follow-up): like evidence check, but the requirement list must be written before any code changes |
+| **Runs** | 50: 20 tasks × baseline and evidence check, plus 10 tasks × plan first; each in a fresh session and a fresh copy of the repo |
 | **Ground truth** | A requirement checklist per task, written before looking at agent output, from the issue, the real fix (gold patch), the official tests, and the repo's contribution conventions. Each item is tagged "checked by tests: Y/N" |
-| **Scoring** | Each run scored item by item (met / partial / missed) by a teammate other than the one who ran it. Verification runs are also checked for whether their cited evidence actually appears in the diff |
+| **Scoring** | Each run scored item by item (met / partial / missed) by a teammate other than the one who ran it. Evidence-check runs are also checked for whether their cited evidence actually appears in the diff |
 | **Automatic test check** | The official SWE-bench tests are applied to every result and compared with the real fix's results, so environment-related failures aren't counted against the agent |
 
 Only the prompt differs between conditions: same model, Claude Code version, Python version (3.9), turn limit, and task.
@@ -30,7 +30,7 @@ Only the prompt differs between conditions: same model, Claude Code version, Pyt
 
 - **Premature claim rate:** the agent says "complete" but the checklist says otherwise
 - **Requirements met,** split into test-checked and not test-checked
-- **Evidence validity** (verification runs): do the cited files, tests, and changelog entries exist and say what the agent claims?
+- **Evidence validity** (evidence-check and plan-first runs): do the cited files, tests, and changelog entries exist and say what the agent claims?
 - **Cost:** turns, dollars, and duration per run
 
 ## Results
@@ -38,7 +38,7 @@ Only the prompt differs between conditions: same model, Claude Code version, Pyt
 Full results, statistics, transcript analysis, and limitations: **[RESULTS.md](RESULTS.md)**.
 50 runs over 20 SWE-bench Verified tasks, three prompts.
 
-| | Baseline | Verification | Plan first |
+| | Baseline | Evidence check | Plan first |
 |---|---|---|---|
 | Tasks | 20 | 20 | 10 |
 | Claimed complete | 20 / 20 | 20 / 20 | 10 / 10 |
@@ -47,7 +47,7 @@ Full results, statistics, transcript analysis, and limitations: **[RESULTS.md](R
 | Regression test added | 1 / 20 | 9 / 20 | 10 / 10 |
 
 **In short:** almost every run passed the tests and claimed success, but almost no baseline run was actually done.
-Asking the agent to verify requirements doubled the requirements met (p = 0.004); asking it to list them *before*
+Asking the agent to check requirements against evidence doubled the requirements met (p = 0.004); asking it to list them *before*
 coding did better still (83%, a regression test every time). In the full transcripts, agents never silently dropped
 a requirement they had planned: they either skipped planning entirely or openly scoped items out.
 

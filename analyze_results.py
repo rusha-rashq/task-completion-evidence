@@ -121,6 +121,6 @@ three = sorted(t for t in all_bv if (t, "plan") in score)
 original = [t for t in all_bv if t not in {"pytest-dev__pytest-7236", "pytest-dev__pytest-7205",
                                            "sympy__sympy-24213", "sympy__sympy-20916", "psf__requests-1921"}]
 
-report("A. Original study: baseline vs verification", original, ["baseline", "verify"])
-report("B. All tasks: baseline vs verification", all_bv, ["baseline", "verify"])
+report("A. Original study: baseline vs evidence check (verify)", original, ["baseline", "verify"])
+report("B. All tasks: baseline vs evidence check (verify)", all_bv, ["baseline", "verify"])
 report("C. Three prompts on the same tasks", three, CONDS)

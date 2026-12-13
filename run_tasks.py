@@ -4,7 +4,7 @@ Shared runner for the full study.
 For each task it:
   1. clones the repo at the task's base commit (once, then copies it)
   2. builds a separate Python 3.9 environment for each condition
-  3. runs Claude Code headless with the baseline prompt and the verification prompt,
+  3. runs Claude Code headless with the baseline, evidence-check ("verify") and plan-first prompts,
      each in a fresh session in its own copy of the repo
   4. saves the diff, the agent's final message, and the JSON log (turns, cost)
   5. applies the SWE-bench test patch to the agent's result and runs those tests,
